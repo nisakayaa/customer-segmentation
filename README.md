@@ -79,6 +79,3 @@ python src/rfm.py
 
 [MIT](LICENSE)
 
-## 👤 Author
-
-**Your Name** – [GitHub](https://github.com/yourusername)
