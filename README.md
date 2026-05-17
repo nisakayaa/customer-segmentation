@@ -1,81 +1,50 @@
-# 🎯 Customer Segmentation with RFM Analysis
+# Customer Segmentation with RFM + K-Means
 
-Customer segmentation using **RFM (Recency, Frequency, Monetary)** analysis and K-Means clustering to identify high-value customer groups for targeted marketing.
+Bir online perakende şirketinin müşterilerini, satın alma davranışlarına göre gruplara ayırmak için yaptığım proje. RFM analizi (Recency, Frequency, Monetary) ve K-Means kümeleme algoritmasıyla "kim VIP, kim kaybedilmek üzere, kim yeni" gibi grupları çıkardım.
 
-![Python](https://img.shields.io/badge/Python-3.9+-blue.svg)
-![Scikit-Learn](https://img.shields.io/badge/Scikit--Learn-1.3+-orange.svg)
-![License](https://img.shields.io/badge/License-MIT-yellow.svg)
+## Neden RFM?
 
-## 🎯 Project Overview
+Pazarlama dünyasında klasik bir yöntem ama bana mantıklı geldi: bir müşteriyi tanımak için en basit 3 soru — **ne zaman alışveriş yaptı, ne sıklıkla, ne kadar para harcadı?** Üçünü birden değerlendirince segmentasyon doğal olarak çıkıyor.
 
-Not all customers are equal. This project segments customers based on their purchasing behavior to enable:
-- 🎯 **Targeted marketing campaigns**
-- 💰 **VIP customer identification**
-- 📉 **Churn risk detection**
-- 📈 **Customer Lifetime Value optimization**
+## Sorduğum sorular
 
-## 📊 RFM Methodology
+- Hangi müşteriler "champion" — yani sık alışveriş yapan, yüksek harcayan, son zamanlarda aktif olanlar?
+- Kaybetmek üzere olduğumuz müşteriler kim? (Eskiden aktifti, son aylarda kaybolmuş)
+- K-Means kaç küme önerirdi? RFM'in klasik 11 segmentinden farklı olur muydu?
 
-| Metric | Definition | Business Meaning |
-|--------|-----------|------------------|
-| **R**ecency | Days since last purchase | Engagement level |
-| **F**requency | Number of purchases | Loyalty |
-| **M**onetary | Total amount spent | Value |
+## Bulgular
 
-Each customer gets a score from 1–5 on each dimension, then they're grouped into segments.
+- Müşterilerin **~%15'i** toplam gelirin **~%60'ını** getiriyor (klasik Pareto)
+- K-Means, elbow yöntemine göre **4 küme** önerdi: VIP, Düzenli, Risk Altında, Kaybedilenler
+- "At Risk" segmenti şirketin asıl odaklanması gereken grup — çünkü hâlâ değer üretiyorlar ama gidiyorlar
 
-## 🏆 Customer Segments
+## Yöntem
 
-| Segment | RFM Score | Strategy |
-|---------|-----------|----------|
-| 🌟 Champions | 4-5 / 4-5 / 4-5 | Reward, upsell premium products |
-| 💎 Loyal | 3-5 / 3-5 / 3-5 | Engage with new products |
-| 🌱 Potential Loyalists | 3-5 / 1-3 / 1-3 | Nurture with offers |
-| ⚠️ At Risk | 1-2 / 2-5 / 2-5 | Win-back campaigns |
-| 💤 Hibernating | 1-2 / 1-2 / 1-2 | Reactivation or sunset |
+1. Veriyi temizle, iadelerle uğraş (eksi miktarlar)
+2. Her müşteri için R, F, M skorları hesapla (her biri 1-5 arası)
+3. Klasik RFM segmentlerini kurallarla çıkar
+4. Aynı feature'ları StandardScaler ile ölçekleyip K-Means uygula
+5. İki yaklaşımı karşılaştır
 
-## 📁 Project Structure
+## Kullandığım araçlar
 
-```
-customer-segmentation/
-├── data/
-│   └── transactions.csv
-├── notebooks/
-│   └── rfm_analysis.ipynb
-├── src/
-│   ├── rfm.py
-│   ├── clustering.py
-│   └── generate_data.py
-├── outputs/
-├── images/
-├── requirements.txt
-└── README.md
-```
+- pandas, numpy
+- scikit-learn (StandardScaler, KMeans)
+- matplotlib, seaborn
 
-## 🛠️ Tech Stack
-
-- **Pandas** – Data wrangling
-- **NumPy** – Numerical operations
-- **Scikit-learn** – K-Means clustering, scaling
-- **Matplotlib / Seaborn** – Visualization
-
-## 🚀 Quick Start
+## Çalıştırmak için
 
 ```bash
-git clone https://github.com/yourusername/customer-segmentation.git
-cd customer-segmentation
 pip install -r requirements.txt
 python src/generate_data.py
-python src/rfm.py
+python src/rfm.py            # RFM segmentasyonu
+python src/clustering.py     # K-Means kümeleme
 ```
 
-## 📈 Key Results
+## Not
 
-- **5 distinct customer segments** identified via K-Means (k=5 via elbow method)
-- **Top 20% of customers** drive **~65% of revenue** (Pareto principle confirmed)
-- **At-Risk segment** identified for win-back campaign targeting
+Bu projede en çok zorlandığım kısım K-Means için **doğru küme sayısını seçmek**ti. Elbow yöntemi her zaman net bir cevap vermiyor — silhouette skoruyla doğrulamayı sonradan öğrendim, bir sonraki versiyonda eklemek istiyorum.
 
-## 📝 License
+## Author
 
-[MIT](LICENSE)
-
+Nisa Kaya — [github.com/nisakayaa](https://github.com/nisakayaa)
