@@ -1,50 +1,26 @@
-# Customer Segmentation with RFM + K-Means
+# Customer Segmentation with RFM and K-Means
 
-Bir online perakende şirketinin müşterilerini, satın alma davranışlarına göre gruplara ayırmak için yaptığım proje. RFM analizi (Recency, Frequency, Monetary) ve K-Means kümeleme algoritmasıyla "kim VIP, kim kaybedilmek üzere, kim yeni" gibi grupları çıkardım.
+Segments 1,000 customers by recency, frequency and monetary value, then checks whether K-Means finds the same groups on its own. The 9,752 transactions are synthetic, generated from five behaviour archetypes, so the segments recover a structure I planted rather than discovering a new one.
 
-## Neden RFM?
+I picked RFM because it needs three columns and no model, which made it a good place to start before the clustering half.
 
-Pazarlama dünyasında klasik bir yöntem ama bana mantıklı geldi: bir müşteriyi tanımak için en basit 3 soru — **ne zaman alışveriş yaptı, ne sıklıkla, ne kadar para harcadı?** Üçünü birden değerlendirince segmentasyon doğal olarak çıkıyor.
+## What came out
 
-## Sorduğum sorular
+Rule-based scoring puts customers into five segments: 232 hibernating, 210 loyal, 205 potential loyalist, 188 champion, 165 at risk. Revenue is concentrated but not dramatically so, the top 15% of customers account for 54% of it and the top 20% for 62%.
 
-- Hangi müşteriler "champion" — yani sık alışveriş yapan, yüksek harcayan, son zamanlarda aktif olanlar?
-- Kaybetmek üzere olduğumuz müşteriler kim? (Eskiden aktifti, son aylarda kaybolmuş)
-- K-Means kaç küme önerirdi? RFM'in klasik 11 segmentinden farklı olur muydu?
+K-Means on log-transformed, scaled RFM produces cleanly separated groups at k=5. The extremes are unambiguous: one cluster averages 27.9 orders and $10,721 spent with 14 days since the last purchase, another averages 2 orders and $223 with 331 days. The elbow curve drops steeply to k=4 (1402, 862, 467) and flattens after, so k=4 is the better-supported choice and the hardcoded k=5 in `clustering.py` is a decision I made to match the RFM segment count rather than one the data argued for.
 
-## Bulgular
-
-- Müşterilerin **~%15'i** toplam gelirin **~%60'ını** getiriyor (klasik Pareto)
-- K-Means, elbow yöntemine göre **4 küme** önerdi: VIP, Düzenli, Risk Altında, Kaybedilenler
-- "At Risk" segmenti şirketin asıl odaklanması gereken grup — çünkü hâlâ değer üretiyorlar ama gidiyorlar
-
-## Yöntem
-
-1. Veriyi temizle, iadelerle uğraş (eksi miktarlar)
-2. Her müşteri için R, F, M skorları hesapla (her biri 1-5 arası)
-3. Klasik RFM segmentlerini kurallarla çıkar
-4. Aynı feature'ları StandardScaler ile ölçekleyip K-Means uygula
-5. İki yaklaşımı karşılaştır
-
-## Kullandığım araçlar
-
-- pandas, numpy
-- scikit-learn (StandardScaler, KMeans)
-- matplotlib, seaborn
-
-## Çalıştırmak için
+## Running it
 
 ```bash
 pip install -r requirements.txt
 python src/generate_data.py
-python src/rfm.py            # RFM segmentasyonu
-python src/clustering.py     # K-Means kümeleme
+python src/rfm.py          # writes outputs/rfm_segments.csv
+python src/clustering.py   # reads that file, so run it second
 ```
 
-## Not
+On Windows, set `PYTHONIOENCODING=utf-8` first or the emoji in the print statements will raise `UnicodeEncodeError`.
 
-Bu projede en çok zorlandığım kısım K-Means için **doğru küme sayısını seçmek**ti. Elbow yöntemi her zaman net bir cevap vermiyor — silhouette skoruyla doğrulamayı sonradan öğrendim, bir sonraki versiyonda eklemek istiyorum.
+`assign_segment` defines an "Others" bucket that no customer ever falls into, and I never validated k with a silhouette score. Both are worth fixing.
 
-## Author
-
-Nisa Kaya — [github.com/nisakayaa](https://github.com/nisakayaa)
+Built with pandas, numpy, scikit-learn, matplotlib and seaborn.
